@@ -14,7 +14,7 @@
    (écritures) et tout ce qui touche au compte et à la base (Firebase Auth,
    Firestore, Storage) : ces données doivent toujours être fraîches. */
 
-const VERSION = "v8";
+const VERSION = "v9";
 const CACHE_APP = "antan-nou-app-" + VERSION;   // appli (même origine)
 const CACHE_LIBS = "antan-nou-libs-" + VERSION; // Leaflet, Firebase SDK, polices
 const CACHE_TILES = "antan-nou-tiles-" + VERSION; // tuiles de carte

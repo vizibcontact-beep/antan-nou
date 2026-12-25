@@ -730,7 +730,7 @@ const TRANSLATIONS = {
     evtToussaint:"Illumination de la Toussaint", evtMarcheCacao:"Marché dominical de Cacao", evtPonteTortues:"Période de ponte des tortues luths",
     evtCarnaval:"Saison du Carnaval", evtYoles:"Tour des Yoles Rondes", evtCuisinieres:"Fête des Cuisinières", evtChanteNwel:"Période des chanté Nwel",
     gameEventBonusBanner:"en cours — points doublés aujourd'hui !", gameBonusTag:"×2",
-    gameShareBtn:"📤 Partager", gameShareLieuxLabel:"lieux découverts", gameShareViaSuffix:"via Antan Nou", gameShareQuizLabel:"quiz réussis", gameShareBadgesLabel:"badges", gameShareCta:"Et toi, combien de lieux ?",
+    gameShareBtn:"📤 Partager", gameShareLieuxLabel:"lieux découverts", gameShareViaSuffix:"via Antan Nou", gameShareQuizLabel:"quiz réussis", gameShareBadgesLabel:"badges", gameShareCta:"Et toi, combien de lieux ?", gameHintBtn:"Indice", gameHintStarts:"commence par",
     gameSharePreparing:"Préparation de l'image…", gameShareDone:"Partagé !", gameShareDownloaded:"Image téléchargée !",
     gameShareError:"Impossible de générer l'image de partage.",
     gameBadgesTitle:"🏅 Badges de territoire", gameBadgeComplete:"Complet !",
@@ -850,7 +850,7 @@ const TRANSLATIONS = {
     evtToussaint:"All Saints' Day illumination", evtMarcheCacao:"Cacao Sunday market", evtPonteTortues:"Leatherback turtle nesting season",
     evtCarnaval:"Carnival season", evtYoles:"Tour des Yoles Rondes (traditional boat race)", evtCuisinieres:"Fête des Cuisinières (Cooks' Festival)", evtChanteNwel:"Chanté Nwel (Creole Christmas carols) season",
     gameEventBonusBanner:"happening now — points doubled today!", gameBonusTag:"×2",
-    gameShareBtn:"📤 Share", gameShareLieuxLabel:"places discovered", gameShareViaSuffix:"via Antan Nou", gameShareQuizLabel:"quizzes passed", gameShareBadgesLabel:"badges", gameShareCta:"And you, how many places?",
+    gameShareBtn:"📤 Share", gameShareLieuxLabel:"places discovered", gameShareViaSuffix:"via Antan Nou", gameShareQuizLabel:"quizzes passed", gameShareBadgesLabel:"badges", gameShareCta:"And you, how many places?", gameHintBtn:"Hint", gameHintStarts:"starts with",
     gameSharePreparing:"Preparing image…", gameShareDone:"Shared!", gameShareDownloaded:"Image downloaded!",
     gameShareError:"Couldn't generate the share image.",
     gameBadgesTitle:"🏅 Territory badges", gameBadgeComplete:"Complete!",
@@ -970,7 +970,7 @@ const TRANSLATIONS = {
     evtToussaint:"Iluminación de Todos los Santos", evtMarcheCacao:"Mercado dominical de Cacao", evtPonteTortues:"Temporada de anidación de tortugas laúd",
     evtCarnaval:"Temporada de Carnaval", evtYoles:"Tour des Yoles Rondes (regata tradicional)", evtCuisinieres:"Fiesta de las Cocineras (Fête des Cuisinières)", evtChanteNwel:"Temporada de chanté Nwel (villancicos criollos)",
     gameEventBonusBanner:"en curso — ¡puntos duplicados hoy!", gameBonusTag:"×2",
-    gameShareBtn:"📤 Compartir", gameShareLieuxLabel:"lugares descubiertos", gameShareViaSuffix:"vía Antan Nou", gameShareQuizLabel:"quizzes acertados", gameShareBadgesLabel:"insignias", gameShareCta:"Y tú, ¿cuántos lugares?",
+    gameShareBtn:"📤 Compartir", gameShareLieuxLabel:"lugares descubiertos", gameShareViaSuffix:"vía Antan Nou", gameShareQuizLabel:"quizzes acertados", gameShareBadgesLabel:"insignias", gameShareCta:"Y tú, ¿cuántos lugares?", gameHintBtn:"Pista", gameHintStarts:"empieza por",
     gameSharePreparing:"Preparando imagen…", gameShareDone:"¡Compartido!", gameShareDownloaded:"¡Imagen descargada!",
     gameShareError:"No se pudo generar la imagen para compartir.",
     gameBadgesTitle:"🏅 Insignias de territorio", gameBadgeComplete:"¡Completo!",
@@ -1090,7 +1090,7 @@ const TRANSLATIONS = {
     evtToussaint:"Limiè-a pou Latousen", evtMarcheCacao:"Mawché dimanch Cacao", evtPonteTortues:"Sézon tòti-a ka fè zé",
     evtCarnaval:"Sézon Kannaval", evtYoles:"Tour a Yòl Won", evtCuisinieres:"Fèt Kizinyè-a", evtChanteNwel:"Sézon chanté Nwèl",
     gameEventBonusBanner:"ka fèt jòdi-a — pwen doublé jòdi-a !", gameBonusTag:"×2",
-    gameShareBtn:"📤 Pataj", gameShareLieuxLabel:"lyé dékouvè", gameShareViaSuffix:"an Antan Nou", gameShareQuizLabel:"kiz réisi", gameShareBadgesLabel:"badj", gameShareCta:"É ou, konbyen plas ?",
+    gameShareBtn:"📤 Pataj", gameShareLieuxLabel:"lyé dékouvè", gameShareViaSuffix:"an Antan Nou", gameShareQuizLabel:"kiz réisi", gameShareBadgesLabel:"badj", gameShareCta:"É ou, konbyen plas ?", gameHintBtn:"Endis", gameHintStarts:"komansé épi",
     gameSharePreparing:"Ka préparé imaj-la…", gameShareDone:"Patajé !", gameShareDownloaded:"Imaj télédjajé !",
     gameShareError:"Pa rivé fè imaj pataj-la.",
     gameBadgesTitle:"🏅 Badj tèwitwa", gameBadgeComplete:"Konplé !",
@@ -4539,6 +4539,42 @@ function gameHeritageProgressFor(p) {
 // Quêtes narratives : les étapes se débloquent dans l'ordre. Une étape compte
 // quand son lieu est débloqué ET que les précédentes le sont aussi.
 const GAME_NARRATIVE_POINTS = 30;
+// ---- Indices progressifs des quêtes narratives ----
+// Indice 1 (texte de la quête) : gratuit. Indice 2 : zone du lieu (-5 pts).
+// Indice 3 : type de lieu + première lettre (-10 pts). Stockage local par étape.
+const GAME_HINTS_KEY = 'antan_nou_hints_v1';
+const GAME_HINT_COSTS = [0, 5, 10];
+let gameHints = (() => { try { return JSON.parse(localStorage.getItem(GAME_HINTS_KEY)) || {}; } catch (e) { return {}; } })();
+function gameHintLevel(qTitre, i) { return Math.min(2, Math.max(0, parseInt(gameHints[qTitre + '|' + i], 10) || 0)); }
+function gameHintsSpent() {
+  return Object.values(gameHints).reduce((sum, lv) => { lv = Math.min(2, Math.max(0, parseInt(lv, 10) || 0)); let c = 0; for (let k = 1; k <= lv; k++) c += GAME_HINT_COSTS[k]; return sum + c; }, 0);
+}
+function gameHintText(lieu, level) {
+  const p = ALL_PLACES.find(x => x.nom === lieu);
+  if (!p) return '';
+  const terr = TERRITOIRES.find(x => x.key === p.t);
+  if (level === 1) return `📍 ${terr ? terr.label : ''}${p.commune || p.z ? ' · ' + (p.commune || p.z) : ''}`;
+  const ty = p.typeKey ? t('type_' + p.typeKey) : '';
+  return `🔤 ${ty ? ty + ' · ' : ''}${gameTxt('gameHintStarts', 'commence par')} « ${gameEsc(p.nom.trim().charAt(0).toUpperCase())} »`;
+}
+function gameTxt(k, fb) { const v = t(k); return (v && v !== k) ? v : fb; }
+function gameBuyHint(qTitre, i) {
+  const cur = gameHintLevel(qTitre, i);
+  if (cur >= 2) return;
+  const cost = GAME_HINT_COSTS[cur + 1];
+  if (gameTotalPoints() < cost) return;
+  gameHints[qTitre + '|' + i] = cur + 1;
+  try { localStorage.setItem(GAME_HINTS_KEY, JSON.stringify(gameHints)); } catch (e) {}
+  track('game_hint');
+  updateGameHud();
+  const ov = document.getElementById('grimoireOverlay');
+  if (ov) { ov.remove(); openGrimoireModal(); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-hint-q]');
+  if (b) gameBuyHint(b.getAttribute('data-hint-q'), parseInt(b.getAttribute('data-hint-i'), 10));
+});
+
 function gameNarrativeStatus(q) {
   let prevDone = true;
   const steps = q.etapes.map(e => { const done = prevDone && isGameUnlocked(e.lieu); prevDone = done; return { e, done }; });
@@ -4559,7 +4595,14 @@ function gameNarrativeQuestsHTML() {
       <p style="margin:0 0 6px; font-size:12px; font-style:italic;">${gameEsc(intro)}</p>
       ${st.steps.map((x, i) => {
         if (x.done) return `<p style="margin:0 0 4px; font-size:12px;">✅ ${t('gameNarrStep')} ${i + 1} — <b>${gameEsc(x.e.lieu)}</b><br><span style="opacity:.85;">${t('gameNarrAnswer')} : ${gameEsc(((tq.etapes || [])[i] || {}).reponseAttendue || x.e.reponseAttendue)}</span></p>`;
-        if (i === cur) return `<p style="margin:0 0 4px; font-size:12px; font-weight:700;">📍 ${t('gameNarrStep')} ${i + 1} — ${gameEsc(((tq.etapes || [])[i] || {}).indice || x.e.indice)}</p>`;
+        if (i === cur) {
+          const lv = gameHintLevel(st.q.titre, i);
+          const extra = [1, 2].filter(k => k <= lv).map(k => `<br><span style="font-weight:600;">${gameHintText(x.e.lieu, k)}</span>`).join('');
+          const nextCost = lv < 2 ? GAME_HINT_COSTS[lv + 1] : 0;
+          const can = lv < 2 && gameTotalPoints() >= nextCost;
+          const btn = lv < 2 ? `<br><button type="button" data-hint-q="${gameEsc(st.q.titre)}" data-hint-i="${i}" ${can ? '' : 'disabled'} style="margin-top:4px; padding:4px 10px; border-radius:999px; border:1px solid var(--game-gold); background:transparent; color:inherit; font-size:11.5px; font-weight:700; cursor:${can ? 'pointer' : 'not-allowed'}; opacity:${can ? 1 : .5};">💡 ${gameTxt('gameHintBtn', 'Indice')} ${lv + 2} (−${nextCost} ${t('gamePointsLabel')})</button>` : '';
+          return `<p style="margin:0 0 6px; font-size:12px; font-weight:700;">📍 ${t('gameNarrStep')} ${i + 1} — ${gameEsc(((tq.etapes || [])[i] || {}).indice || x.e.indice)}${extra}${btn}</p>`;
+        }
         return `<p style="margin:0 0 4px; font-size:12px; opacity:.6;">🔒 ${t('gameNarrStep')} ${i + 1}</p>`;
       }).join('')}
       ${st.done ? `<p style="margin:6px 0 0; font-size:12px; font-style:italic;">${gameEsc(epilogue)}</p>` : ''}
@@ -4833,7 +4876,7 @@ function gameTotalPoints() {
     return sum + GAME_RARITY_POINTS[rarityForPlace(p)] * (entry.bonus ? GAME_EVENT_BONUS_MULTIPLIER : 1);
   }, 0);
   const badgePoints = gameCompletedZoneBadgesCount() * GAME_BADGE_BONUS_POINTS;
-  return unlockPoints + badgePoints + gameQuizPointsTotal() + gameCompletedCollectionsCount() * GAME_COLLECTION_POINTS + gameQuestPointsTotal() + gameDailyPointsTotal();
+  return Math.max(0, unlockPoints + badgePoints + gameQuizPointsTotal() + gameCompletedCollectionsCount() * GAME_COLLECTION_POINTS + gameQuestPointsTotal() + gameDailyPointsTotal() - gameHintsSpent());
 }
 // ---- Badges de territoire/zone (dérivés en direct de PLACES + gameUnlocked, aucun stockage dédié) ----
 function gameZoneBadges() {
