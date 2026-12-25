@@ -14,7 +14,7 @@
    (écritures) et tout ce qui touche au compte et à la base (Firebase Auth,
    Firestore, Storage) : ces données doivent toujours être fraîches. */
 
-const VERSION = "v7";
+const VERSION = "v8";
 const CACHE_APP = "antan-nou-app-" + VERSION;   // appli (même origine)
 const CACHE_LIBS = "antan-nou-libs-" + VERSION; // Leaflet, Firebase SDK, polices
 const CACHE_TILES = "antan-nou-tiles-" + VERSION; // tuiles de carte
@@ -38,6 +38,12 @@ const APP_SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./assets/papillon.svg",
+  "./assets/logo-antan-nou.svg",
+  "./assets/icon-programme.png",
+  "./confidentialite.html",
+  "./cgu.html",
+  "./mentions-legales.html",
+  "./404.html",
 ];
 
 // Bibliothèques chargées depuis des CDN : préchargées à l'installation pour que

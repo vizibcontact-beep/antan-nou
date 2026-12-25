@@ -730,7 +730,7 @@ const TRANSLATIONS = {
     evtToussaint:"Illumination de la Toussaint", evtMarcheCacao:"Marché dominical de Cacao", evtPonteTortues:"Période de ponte des tortues luths",
     evtCarnaval:"Saison du Carnaval", evtYoles:"Tour des Yoles Rondes", evtCuisinieres:"Fête des Cuisinières", evtChanteNwel:"Période des chanté Nwel",
     gameEventBonusBanner:"en cours — points doublés aujourd'hui !", gameBonusTag:"×2",
-    gameShareBtn:"📤 Partager", gameShareLieuxLabel:"lieux découverts", gameShareViaSuffix:"via Antan Nou",
+    gameShareBtn:"📤 Partager", gameShareLieuxLabel:"lieux découverts", gameShareViaSuffix:"via Antan Nou", gameShareQuizLabel:"quiz réussis", gameShareBadgesLabel:"badges", gameShareCta:"Et toi, combien de lieux ?",
     gameSharePreparing:"Préparation de l'image…", gameShareDone:"Partagé !", gameShareDownloaded:"Image téléchargée !",
     gameShareError:"Impossible de générer l'image de partage.",
     gameBadgesTitle:"🏅 Badges de territoire", gameBadgeComplete:"Complet !",
@@ -850,7 +850,7 @@ const TRANSLATIONS = {
     evtToussaint:"All Saints' Day illumination", evtMarcheCacao:"Cacao Sunday market", evtPonteTortues:"Leatherback turtle nesting season",
     evtCarnaval:"Carnival season", evtYoles:"Tour des Yoles Rondes (traditional boat race)", evtCuisinieres:"Fête des Cuisinières (Cooks' Festival)", evtChanteNwel:"Chanté Nwel (Creole Christmas carols) season",
     gameEventBonusBanner:"happening now — points doubled today!", gameBonusTag:"×2",
-    gameShareBtn:"📤 Share", gameShareLieuxLabel:"places discovered", gameShareViaSuffix:"via Antan Nou",
+    gameShareBtn:"📤 Share", gameShareLieuxLabel:"places discovered", gameShareViaSuffix:"via Antan Nou", gameShareQuizLabel:"quizzes passed", gameShareBadgesLabel:"badges", gameShareCta:"And you, how many places?",
     gameSharePreparing:"Preparing image…", gameShareDone:"Shared!", gameShareDownloaded:"Image downloaded!",
     gameShareError:"Couldn't generate the share image.",
     gameBadgesTitle:"🏅 Territory badges", gameBadgeComplete:"Complete!",
@@ -970,7 +970,7 @@ const TRANSLATIONS = {
     evtToussaint:"Iluminación de Todos los Santos", evtMarcheCacao:"Mercado dominical de Cacao", evtPonteTortues:"Temporada de anidación de tortugas laúd",
     evtCarnaval:"Temporada de Carnaval", evtYoles:"Tour des Yoles Rondes (regata tradicional)", evtCuisinieres:"Fiesta de las Cocineras (Fête des Cuisinières)", evtChanteNwel:"Temporada de chanté Nwel (villancicos criollos)",
     gameEventBonusBanner:"en curso — ¡puntos duplicados hoy!", gameBonusTag:"×2",
-    gameShareBtn:"📤 Compartir", gameShareLieuxLabel:"lugares descubiertos", gameShareViaSuffix:"vía Antan Nou",
+    gameShareBtn:"📤 Compartir", gameShareLieuxLabel:"lugares descubiertos", gameShareViaSuffix:"vía Antan Nou", gameShareQuizLabel:"quizzes acertados", gameShareBadgesLabel:"insignias", gameShareCta:"Y tú, ¿cuántos lugares?",
     gameSharePreparing:"Preparando imagen…", gameShareDone:"¡Compartido!", gameShareDownloaded:"¡Imagen descargada!",
     gameShareError:"No se pudo generar la imagen para compartir.",
     gameBadgesTitle:"🏅 Insignias de territorio", gameBadgeComplete:"¡Completo!",
@@ -1090,7 +1090,7 @@ const TRANSLATIONS = {
     evtToussaint:"Limiè-a pou Latousen", evtMarcheCacao:"Mawché dimanch Cacao", evtPonteTortues:"Sézon tòti-a ka fè zé",
     evtCarnaval:"Sézon Kannaval", evtYoles:"Tour a Yòl Won", evtCuisinieres:"Fèt Kizinyè-a", evtChanteNwel:"Sézon chanté Nwèl",
     gameEventBonusBanner:"ka fèt jòdi-a — pwen doublé jòdi-a !", gameBonusTag:"×2",
-    gameShareBtn:"📤 Pataj", gameShareLieuxLabel:"lyé dékouvè", gameShareViaSuffix:"an Antan Nou",
+    gameShareBtn:"📤 Pataj", gameShareLieuxLabel:"lyé dékouvè", gameShareViaSuffix:"an Antan Nou", gameShareQuizLabel:"kiz réisi", gameShareBadgesLabel:"badj", gameShareCta:"É ou, konbyen plas ?",
     gameSharePreparing:"Ka préparé imaj-la…", gameShareDone:"Patajé !", gameShareDownloaded:"Imaj télédjajé !",
     gameShareError:"Pa rivé fè imaj pataj-la.",
     gameBadgesTitle:"🏅 Badj tèwitwa", gameBadgeComplete:"Konplé !",
@@ -5615,79 +5615,102 @@ function gameFitCenteredText(ctx, text, x, y, maxWidth, weight, startSize, famil
 // ne lève jamais : en cas d'erreur (canvas non supporté, logo introuvable...),
 // se rabat sur une carte texte seul, et en dernier recours résout `null`.
 function gameShareCardCanvas() {
+  // Carte verticale 1080×1920 (format story Instagram / statut WhatsApp).
   return new Promise(resolve => {
     try {
+      const W = 1080, H = 1920;
       const canvas = document.createElement('canvas');
-      canvas.width = 1080; canvas.height = 1080;
+      canvas.width = W; canvas.height = H;
       const ctx = canvas.getContext('2d');
       if (!ctx) { resolve(null); return; }
+      const cream = '#F8F6ED', gold = '#F8A411', orange = '#F66620';
+      const rr = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
 
-      const rootStyle = getComputedStyle(document.documentElement);
-      const forestTeal = (rootStyle.getPropertyValue('--forest-teal') || '#093B36').trim() || '#093B36';
-      const cream = (rootStyle.getPropertyValue('--cream-bg') || '#F8F6ED').trim() || '#F8F6ED';
-      const sunYellow = (rootStyle.getPropertyValue('--sun-yellow') || '#F8A411').trim() || '#F8A411';
-      const warmOrange = (rootStyle.getPropertyValue('--warm-orange') || '#F66620').trim() || '#F66620';
-
-      const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-      grad.addColorStop(0, forestTeal);
-      grad.addColorStop(1, '#071F1A');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 1080);
+      // Fond : dégradé forêt + halos doux.
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0F4A42'); g.addColorStop(0.55, '#093B36'); g.addColorStop(1, '#05221E');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      [[880, 260, 420, 'rgba(248,164,17,.16)'], [120, 1180, 480, 'rgba(46,143,189,.14)'], [900, 1700, 380, 'rgba(246,102,32,.14)']].forEach(([x, y, r, c]) => {
+        const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      });
+      // Cadre fin.
+      ctx.strokeStyle = 'rgba(248,246,237,.22)'; ctx.lineWidth = 3; rr(36, 36, W - 72, H - 72, 44); ctx.stroke();
 
       const pts = gameTotalPoints();
       const level = gameLevelForPoints(pts);
       const unlockedPlaces = ALL_PLACES.filter(p => isGameUnlocked(p.nom));
-      const territoireCounts = {};
-      unlockedPlaces.forEach(p => { territoireCounts[p.t] = (territoireCounts[p.t] || 0) + 1; });
-      const territoireLines = TERRITOIRES
-        .filter(terr => territoireCounts[terr.key])
-        .map(terr => `${territoireCounts[terr.key]} ${terr.label}`);
+      const quizOk = (typeof gameQuizCorrectCount === 'function') ? gameQuizCorrectCount() : 0;
+      let badges = 0;
+      try { badges = gameZoneBadgesOrdered().filter(x => x.total > 0 && x.unlocked === x.total).length; } catch (e) {}
+      const counts = {};
+      unlockedPlaces.forEach(p => { counts[p.t] = (counts[p.t] || 0) + 1; });
+      const terrs = TERRITOIRES.filter(x => counts[x.key]);
+      const lbl = (k, fb) => { const v = t(k); return (v && v !== k) ? v : fb; };
 
-      function drawTextAndResolve() {
+      function draw(logo) {
         try {
           ctx.textAlign = 'center';
-          ctx.fillStyle = cream;
-          ctx.font = "800 62px 'Baloo 2', 'Montserrat', sans-serif";
-          ctx.fillText('ANTAN NOU', 540, 300);
+          if (logo) { try { ctx.drawImage(logo, W / 2 - 80, 120, 160, 160); } catch (e) {} }
+          ctx.fillStyle = cream; ctx.font = "800 92px 'Baloo 2','Montserrat',sans-serif";
+          ctx.fillText('ANTAN NOU', W / 2, 400);
+          ctx.fillStyle = gold; ctx.font = "700 30px 'Montserrat',sans-serif";
+          ctx.fillText((t('brandTagline') || '').toUpperCase(), W / 2, 450);
 
-          ctx.fillStyle = sunYellow;
-          ctx.font = "700 26px 'Montserrat', sans-serif";
-          ctx.fillText((t('brandTagline') || '').toUpperCase(), 540, 344);
+          // Médaillon central : points.
+          const cx = W / 2, cy = 800, R = 270;
+          const ring = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+          ring.addColorStop(0, gold); ring.addColorStop(1, orange);
+          ctx.fillStyle = 'rgba(7,31,26,.7)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = ring; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = gold; ctx.font = "800 190px 'Baloo 2','Montserrat',sans-serif";
+          ctx.fillText(String(pts), cx, cy + 40);
+          ctx.fillStyle = cream; ctx.font = "700 44px 'Montserrat',sans-serif";
+          ctx.fillText('⭐ ' + t('gamePointsLabel'), cx, cy + 120);
 
-          ctx.fillStyle = warmOrange;
-          gameFitCenteredText(ctx, level.label, 540, 540, 920, 800, 48, 'Baloo 2');
+          // Niveau.
+          ctx.fillStyle = orange;
+          gameFitCenteredText(ctx, level.label, cx, 1180, 900, 800, 76, 'Baloo 2');
 
-          ctx.fillStyle = cream;
-          ctx.font = "700 42px 'Montserrat', sans-serif";
-          ctx.fillText(`⭐ ${pts} ${t('gamePointsLabel')}`, 540, 630);
+          // Trois tuiles de stats.
+          const tiles = [[unlockedPlaces.length, lbl('gameShareLieuxLabel', 'lieux')], [quizOk, lbl('gameShareQuizLabel', 'quiz réussis')], [badges, lbl('gameShareBadgesLabel', 'badges')]];
+          const tw = 300, gap = 30, x0 = (W - (tw * 3 + gap * 2)) / 2, ty = 1250;
+          tiles.forEach((tl, i) => {
+            const x = x0 + i * (tw + gap);
+            ctx.fillStyle = 'rgba(248,246,237,.10)'; rr(x, ty, tw, 200, 30); ctx.fill();
+            ctx.strokeStyle = 'rgba(248,246,237,.2)'; ctx.lineWidth = 2; rr(x, ty, tw, 200, 30); ctx.stroke();
+            ctx.fillStyle = cream; ctx.font = "800 84px 'Baloo 2','Montserrat',sans-serif"; ctx.fillText(String(tl[0]), x + tw / 2, ty + 100);
+            ctx.fillStyle = 'rgba(248,246,237,.8)'; ctx.font = "600 28px 'Montserrat',sans-serif"; ctx.fillText(tl[1], x + tw / 2, ty + 155);
+          });
 
-          ctx.font = "600 30px 'Montserrat', sans-serif";
-          ctx.fillText(`${unlockedPlaces.length} ${t('gameShareLieuxLabel')}`, 540, 678);
+          // Territoires explorés (pastilles colorées).
+          let y = 1560;
+          terrs.slice(0, 5).forEach(terr => {
+            const text = `${counts[terr.key]} · ${terr.shortLabel || terr.label}`;
+            ctx.font = "700 32px 'Montserrat',sans-serif";
+            const w = ctx.measureText(text).width + 70;
+            ctx.fillStyle = terr.color || '#2E2A5C'; rr(W / 2 - w / 2, y - 40, w, 62, 31); ctx.fill();
+            ctx.strokeStyle = 'rgba(248,246,237,.5)'; ctx.lineWidth = 2; rr(W / 2 - w / 2, y - 40, w, 62, 31); ctx.stroke();
+            ctx.fillStyle = cream; ctx.fillText(text, W / 2, y + 3);
+            y += 78;
+          });
 
-          ctx.font = "500 26px 'Montserrat', sans-serif";
-          let y = 750;
-          territoireLines.forEach(line => { ctx.fillText(line, 540, y); y += 40; });
-
+          // Pied de carte.
+          ctx.fillStyle = gold; ctx.font = "700 36px 'Montserrat',sans-serif";
+          ctx.fillText(lbl('gameShareCta', 'Et toi, combien de lieux ?'), W / 2, 1815);
+          ctx.fillStyle = 'rgba(248,246,237,.75)'; ctx.font = "500 28px 'Montserrat',sans-serif";
+          ctx.fillText('vizibcontact-beep.github.io/antan-nou', W / 2, 1862);
           resolve(canvas);
-        } catch (e) {
-          resolve(canvas); // le fond + éventuellement une partie du texte suffisent déjà
-        }
+        } catch (e) { resolve(canvas); }
       }
-
       try {
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          try { ctx.drawImage(logoImg, 480, 70, 120, 120); } catch (e) { /* on continue sans logo */ }
-          drawTextAndResolve();
-        };
-        logoImg.onerror = () => drawTextAndResolve();
-        logoImg.src = 'assets/logo-antan-nou.svg';
-      } catch (e) {
-        drawTextAndResolve();
-      }
-    } catch (e) {
-      resolve(null);
-    }
+        const img = new Image();
+        img.onload = () => draw(img);
+        img.onerror = () => draw(null);
+        img.src = 'assets/logo-antan-nou.svg';
+      } catch (e) { draw(null); }
+    } catch (e) { resolve(null); }
   });
 }
 function gameShareStatusMsg(msg) {
